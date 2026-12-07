@@ -1,0 +1,12 @@
+{
+  "name": "pubg-sniper-offline",
+  "version": "1.0.0",
+  "description": "PUBG Long Range Sniper Offline Desktop Game",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^28.0.0"
+  }
+}
