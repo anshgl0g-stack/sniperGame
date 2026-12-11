@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PUBG Elite Sniper - Middle East Operations</title>
+<title>PUBG Elite Middle East - 20 Weapon Tactical Arsenal</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{
@@ -57,17 +57,18 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 .ammo-hud .big{font-size:2.2rem;color:#f2a900;font-weight:900}
 .ammo-hud .small{color:#ccc;font-size:.95rem}
 
-.weapon-slots{
+.weapon-scroll{
     position:absolute;bottom:20px;right:24px;
-    display:flex;gap:10px;z-index:30;pointer-events:none;
+    display:flex;gap:8px;z-index:30;pointer-events:auto;
+    max-width:600px;overflow-x:auto;padding-bottom:6px;
 }
 .w-slot{
-    background:rgba(0,0,0,0.85);border:1px solid #444;
-    padding:10px 16px;font-size:.9rem;border-radius:6px;color:#888;
-    text-align:center;transition:all .2s;
+    background:rgba(0,0,0,0.9);border:1px solid #444;
+    padding:8px 12px;font-size:.8rem;border-radius:6px;color:#888;
+    text-align:center;transition:all .2s;cursor:pointer;flex-shrink:0;
 }
-.w-slot b{display:block;font-size:.75px;color:#aaa}
-.w-slot.active{border-color:#f2a900;color:#f2a900;background:rgba(242,169,0,0.3);box-shadow:0 0 15px rgba(242,169,0,0.5)}
+.w-slot b{display:block;font-size:.7rem;color:#aaa}
+.w-slot.active{border-color:#f2a900;color:#f2a900;background:rgba(242,169,0,0.35);box-shadow:0 0 15px rgba(242,169,0,0.5)}
 .w-slot.active b{color:#f2a900}
 
 .killfeed{
@@ -83,7 +84,6 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 .kill b{color:#f2a900}
 @keyframes killIn{from{opacity:0;transform:translateX(30px)}to{opacity:1}}
 
-/* PROFESSIONAL RETICLE CROSSHAIR */
 .crosshair{position:absolute;top:50%;left:50%;width:42px;height:42px;transform:translate(-50%,-50%);pointer-events:none;z-index:20}
 .crosshair i{position:absolute;background:#fff;opacity:.95;box-shadow:0 0 4px #000}
 .crosshair .t,.crosshair .b{width:2px;height:13px;left:20px}
@@ -91,7 +91,6 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 .crosshair .t{top:0}.crosshair .b{bottom:0}.crosshair .l{left:0}.crosshair .r{right:0}
 .crosshair .dot{width:4px;height:4px;left:19px;top:19px;border-radius:50%;background:#e8562a;opacity:1}
 
-/* AAA SNIPER SCOPE OVERLAY */
 .scope{
     position:absolute;top:50%;left:50%;
     width:620px;height:620px;
@@ -108,17 +107,13 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 .hitmarker span:first-child{transform:rotate(45deg)}
 .hitmarker span:last-child{transform:rotate(-45deg)}
 
-.touch-controls{
-    position:absolute;bottom:20px;left:24px;
-    display:none;gap:14px;z-index:35;
+.minimap{
+    position:absolute;top:24px;left:24px;
+    width:150px;height:150px;background:rgba(0,0,0,0.8);
+    border:2px solid #f2a900;border-radius:50%;overflow:hidden;
+    z-index:30;pointer-events:none;box-shadow:0 0 20px rgba(0,0,0,0.8);
 }
-.t-btn{
-    background:rgba(0,0,0,0.9);border:2px solid #f2a900;color:#f2a900;
-    width:70px;height:70px;border-radius:50%;font-weight:bold;
-    font-size:.95rem;display:flex;align-items:center;justify-content:center;
-    box-shadow:0 4px 20px rgba(0,0,0,.7);cursor:pointer;
-}
-.t-btn:active{background:#f2a900;color:#111}
+.minimap canvas{width:100%;height:100%}
 
 .screen{
     position:absolute;inset:0;
@@ -155,31 +150,22 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 <div class="game-wrap" id="wrap">
     <div class="vignette"></div>
 
+    <div class="minimap"><canvas id="miniCanvas" width="150" height="150"></canvas></div>
+
     <div class="pubg-top">
-        <div class="zone-chip" id="zoneChip">WAVE 1 · MIDDLE EAST ELITE SECTOR</div>
+        <div class="zone-chip" id="zoneChip">WAVE 1 · TACTICAL ARSENAL</div>
         <div class="hud-center">
             <div class="compass" id="compass">N 0° | SCORE: 0</div>
-            <div class="wind-indicator" id="windIndicator">💨 WIND: 2.1 m/s (East)</div>
-            <div class="stamina-wrap" title="Hold Shift to Steady Breath"><div class="stamina-fill" id="staminaFill"></div></div>
+            <div class="wind-indicator" id="windIndicator">💨 WIND: 2.1 m/s</div>
+            <div class="stamina-wrap"><div class="stamina-fill" id="staminaFill"></div></div>
         </div>
         <div class="ammo-hud">
-            <div class="big" id="ammoBig">5/5</div>
-            <div class="small" id="weaponName">M24 SNIPER</div>
+            <div class="big" id="ammoBig">30/30</div>
+            <div class="small" id="weaponName">M416</div>
         </div>
     </div>
 
-    <div class="weapon-slots" id="weaponSlots">
-        <div class="w-slot" id="slot1"><b>[1]</b> M416</div>
-        <div class="w-slot" id="slot2"><b>[2]</b> AK47</div>
-        <div class="w-slot" id="slot3"><b>[3]</b> KAR98K</div>
-        <div class="w-slot active" id="slot4"><b>[4]</b> M24</div>
-    </div>
-
-    <div class="touch-controls" id="touchControls">
-        <div class="t-btn" onclick="toggleScope()">SCOPE</div>
-        <div class="t-btn" onclick="reloadWeapon()">RELOAD</div>
-        <div class="t-btn" onclick="fireWeapon()">FIRE</div>
-    </div>
+    <div class="weapon-scroll" id="weaponScroll"></div>
 
     <div class="killfeed" id="killfeed"></div>
 
@@ -188,22 +174,13 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
         <i class="dot"></i>
     </div>
 
-    <!-- AAA SNIPER SCOPE -->
     <div class="scope" id="scope">
         <svg viewBox="0 0 400 400" id="scopeSvg">
-            <circle cx="200" cy="200" r="198" fill="none" stroke="#050505" stroke-width="8"/>
-            <circle cx="200" cy="200" r="150" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/>
-            <circle cx="200" cy="200" r="80" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/>
-            <line x1="200" y1="2" x2="200" y2="398" stroke="rgba(255,255,255,.9)" stroke-width="1.5"/>
-            <line x1="2" y1="200" x2="398" y2="200" stroke="rgba(255,255,255,.9)" stroke-width="1.5"/>
-            <circle cx="200" cy="120" r="2.5" fill="#fff"/>
-            <circle cx="200" cy="160" r="2.5" fill="#fff"/>
-            <circle cx="200" cy="240" r="2.5" fill="#fff"/>
-            <circle cx="200" cy="280" r="2.5" fill="#fff"/>
-            <circle cx="120" cy="200" r="2.5" fill="#fff"/>
-            <circle cx="160" cy="200" r="2.5" fill="#fff"/>
-            <circle cx="240" cy="200" r="2.5" fill="#fff"/>
-            <circle cx="280" cy="200" r="2.5" fill="#fff"/>
+            <circle cx="200" cy="200" r="198" fill="none" stroke="#050505" stroke-width="10"/>
+            <circle cx="200" cy="200" r="150" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
+            <circle cx="200" cy="200" r="100" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.2"/>
+            <line x1="200" y1="2" x2="200" y2="398" stroke="rgba(255,255,255,.95)" stroke-width="1.8"/>
+            <line x1="2" y1="200" x2="398" y2="200" stroke="rgba(255,255,255,.95)" stroke-width="1.8"/>
             <circle cx="200" cy="200" r="3.5" fill="#ff3333"/>
         </svg>
     </div>
@@ -214,32 +191,58 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 </div>
 
 <div class="screen" id="startScreen">
-    <div class="title">PUBG ELITE<br>MIDDLE EAST SNIPER</div>
-    <div class="subtitle">AAA GRAPHICS · SMOOTH MOUSE AIM · MIL-DOT SCOPE OPTICS</div>
+    <div class="title">PUBG ELITE<br>20 WEAPONS ARSENAL</div>
+    <div class="subtitle">PISTOLS · SMGS · ASSAULT RIFLES · SNIPERS · FLAT TERRAIN MOVEMENT</div>
     <div class="stats-box" id="highScoreBox">HIGH SCORE: 0</div>
     <button class="btn" onclick="startGame()">START OPERATION</button>
     <div class="hints">
         <div>🎯 Smooth Mouse Aim</div>
-        <div>🔍 Right Click / Shift = Sniper Scope</div>
-        <div>💨 Hold Shift = Steady Breath</div>
-        <div>🔫 Left Click = Fire</div>
-        <div>🔢 1-4 = Select Weapon</div>
-        <div>🔁 R = Reload</div>
+        <div>⌨️ WASD / Arrows = Move on Flat Terrain</div>
+        <div>🔍 Right Click / Shift = Scope</div>
+        <div>🔫 Left Click = Fire with Muzzle Flash</div>
+        <div>🔢 Click Weapon Bar to Switch 20 Weapons</div>
     </div>
 </div>
 
 <script>
-// ===== WEAPONS CONFIG =====
+// ===== 20 WEAPONS CONFIGURATION =====
 const WEAPONS = [
-    { id: 0, name: "M416", ammoMax: 30, damage: 35, zoom: 3, reloadTime: 1100, soundFreq: 220, scopeType: 'reddot', drop: 0.0004 },
-    { id: 1, name: "AK47", ammoMax: 30, damage: 50, zoom: 3, reloadTime: 1300, soundFreq: 170, scopeType: 'reddot', drop: 0.0006 },
-    { id: 2, name: "KAR98K", ammoMax: 5, damage: 120, zoom: 12, reloadTime: 1700, soundFreq: 110, scopeType: 'sniper', drop: 0.0016 },
-    { id: 3, name: "M24 SNIPER", ammoMax: 5, damage: 175, zoom: 20, reloadTime: 1900, soundFreq: 85, scopeType: 'sniper', drop: 0.0020 }
+    { id: 0, name: "P92", type: "Pistol", ammoMax: 15, damage: 25, zoom: 1.5, reloadTime: 900, soundFreq: 350, scopeType: 'reddot', drop: 0.0003 },
+    { id: 1, name: "P18C", type: "Pistol", ammoMax: 25, damage: 22, zoom: 1.5, reloadTime: 1000, soundFreq: 380, scopeType: 'reddot', drop: 0.0003 },
+    { id: 2, name: "R45", type: "Pistol", ammoMax: 6, damage: 45, zoom: 1.5, reloadTime: 1200, soundFreq: 300, scopeType: 'reddot', drop: 0.0004 },
+    { id: 3, name: "Deagle", type: "Pistol", ammoMax: 7, damage: 62, zoom: 1.8, reloadTime: 1300, soundFreq: 260, scopeType: 'reddot', drop: 0.0004 },
+    { id: 4, name: "Skorpion", type: "SMG", ammoMax: 20, damage: 28, zoom: 2, reloadTime: 1100, soundFreq: 320, scopeType: 'reddot', drop: 0.0005 },
+    { id: 5, name: "Micro Uzi", type: "SMG", ammoMax: 35, damage: 26, zoom: 2, reloadTime: 1200, soundFreq: 340, scopeType: 'reddot', drop: 0.0005 },
+    { id: 6, name: "UMP45", type: "SMG", ammoMax: 30, damage: 38, zoom: 2.5, reloadTime: 1300, soundFreq: 280, scopeType: 'reddot', drop: 0.0005 },
+    { id: 7, name: "Vector", type: "SMG", ammoMax: 33, damage: 32, zoom: 2.5, reloadTime: 1200, soundFreq: 360, scopeType: 'reddot', drop: 0.0005 },
+    { id: 8, name: "Tommy Gun", type: "SMG", ammoMax: 50, damage: 40, zoom: 2.5, reloadTime: 1500, soundFreq: 240, scopeType: 'reddot', drop: 0.0006 },
+    { id: 9, name: "MP5K", type: "SMG", ammoMax: 30, damage: 35, zoom: 2.5, reloadTime: 1300, soundFreq: 300, scopeType: 'reddot', drop: 0.0005 },
+    { id: 10, name: "M16A4", type: "AR", ammoMax: 30, damage: 43, zoom: 3, reloadTime: 1400, soundFreq: 210, scopeType: 'reddot', drop: 0.0006 },
+    { id: 11, name: "SCAR-L", type: "AR", ammoMax: 30, damage: 42, zoom: 3, reloadTime: 1400, soundFreq: 190, scopeType: 'reddot', drop: 0.0006 },
+    { id: 12, name: "M416", type: "AR", ammoMax: 30, damage: 41, zoom: 3, reloadTime: 1350, soundFreq: 200, scopeType: 'reddot', drop: 0.0006 },
+    { id: 13, name: "AKM", type: "AR", ammoMax: 30, damage: 48, zoom: 3, reloadTime: 1500, soundFreq: 170, scopeType: 'reddot', drop: 0.0007 },
+    { id: 14, name: "Groza", type: "AR", ammoMax: 30, damage: 52, zoom: 3, reloadTime: 1400, soundFreq: 160, scopeType: 'reddot', drop: 0.0007 },
+    { id: 15, name: "AUG A3", type: "AR", ammoMax: 30, damage: 43, zoom: 3, reloadTime: 1350, soundFreq: 205, scopeType: 'reddot', drop: 0.0006 },
+    { id: 16, name: "QBZ", type: "AR", ammoMax: 30, damage: 42, zoom: 3, reloadTime: 1400, soundFreq: 195, scopeType: 'reddot', drop: 0.0006 },
+    { id: 17, name: "Kar98k", type: "Sniper", ammoMax: 5, damage: 125, zoom: 12, reloadTime: 1800, soundFreq: 110, scopeType: 'sniper', drop: 0.0016 },
+    { id: 18, name: "M24", type: "Sniper", ammoMax: 5, damage: 165, zoom: 18, reloadTime: 2000, soundFreq: 85, scopeType: 'sniper', drop: 0.0020 },
+    { id: 19, name: "AWM", type: "Sniper", ammoMax: 7, damage: 220, zoom: 25, reloadTime: 2200, soundFreq: 65, scopeType: 'sniper', drop: 0.0024 }
 ];
 
-let currentWeaponIdx = 3;
-let currentAmmo = WEAPONS[3].ammoMax;
+let currentWeaponIdx = 12; // M416 default
+let currentAmmo = WEAPONS[12].ammoMax;
 let reloading = false;
+
+// Populate weapon selector UI
+const weaponScroll = document.getElementById('weaponScroll');
+WEAPONS.forEach((w, idx) => {
+    const slot = document.createElement('div');
+    slot.className = `w-slot ${idx === currentWeaponIdx ? 'active' : ''}`;
+    slot.id = 'wslot_' + idx;
+    slot.innerHTML = `<b>[${idx+1}]</b>${w.name}`;
+    slot.onclick = () => switchWeapon(idx);
+    weaponScroll.appendChild(slot);
+});
 
 const CANVAS_W = 1280, CANVAS_H = 720;
 let state = 'MENU';
@@ -248,17 +251,22 @@ let wave = 1, combo = 0;
 let dummies = [], particles = [], tracers = [], floaters = [], terrainTrees = [], clouds = [];
 let gunRecoil = {x: 0, y: 0}, scopeActive = false;
 let shake = 0, audioCtx = null;
+let muzzleFlashTimer = 0;
 
-// Smooth Aim System
-let aim = { x: CANVAS_W / 2, y: CANVAS_H / 2 };
+// Player Position on Flat Desert Terrain & Smooth Aim
 let player = {
-    stamina: 100, holdingBreath: false, breathSwayX: 0, breathSwayY: 0
+    x: 0, z: 0,
+    aimX: CANVAS_W / 2, aimY: CANVAS_H / 2,
+    stamina: 100, holdingBreath: false, breathSwayX: 0, breathSwayY: 0, isMoving: false
 };
 let wind = { x: 2.0, speed: 2.0 };
 let keys = {};
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d'); canvas.width = CANVAS_W; canvas.height = CANVAS_H;
+const miniCanvas = document.getElementById('miniCanvas');
+const miniCtx = miniCanvas.getContext('2d');
+
 const crosshair = document.getElementById('crosshair');
 const scopeEl = document.getElementById('scope');
 const scopeSvg = document.getElementById('scopeSvg');
@@ -286,11 +294,11 @@ function shotSound(w){
     try{
         const o=audioCtx.createOscillator(),g=audioCtx.createGain();
         o.type='sawtooth';
-        o.frequency.setValueAtTime(w.soundFreq*2.5,audioCtx.currentTime);
-        o.frequency.exponentialRampToValueAtTime(w.soundFreq*0.1,audioCtx.currentTime+0.28);
-        g.gain.setValueAtTime(0.35,audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.32);
-        o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.35);
+        o.frequency.setValueAtTime(w.soundFreq*2.2,audioCtx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(w.soundFreq*0.12,audioCtx.currentTime+0.25);
+        g.gain.setValueAtTime(0.32,audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.28);
+        o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.3);
     }catch(e){}
 }
 function hitSound(){beep(300,0.08,'square',0.08);}
@@ -317,72 +325,74 @@ function drawRoundRect(c, x, y, width, height, radius) {
 
 function initEnvironment(){
     terrainTrees = [];
-    for(let i=0; i<80; i++){
+    for(let i=0; i<60; i++){
         terrainTrees.push({
-            x: rand(-1500, 1500),
-            z: rand(500, 4000),
-            size: rand(40, 110)
+            x: rand(-1200, 1200),
+            z: rand(400, 3500),
+            size: rand(40, 90)
         });
     }
 
     clouds = [];
-    for(let i=0; i<12; i++){
+    for(let i=0; i<10; i++){
         clouds.push({
             x: rand(0, CANVAS_W),
-            y: rand(20, 180),
-            w: rand(100, 250),
-            speed: rand(5, 15)
+            y: rand(20, 150),
+            w: rand(120, 240),
+            speed: rand(4, 12)
         });
     }
 
     dummies = [];
-    wind.speed = rand(1, 4.0);
-    wind.x = rand(-2.5, 2.5);
-    windIndicator.textContent = `💨 WIND: ${wind.speed.toFixed(1)} m/s (${wind.x > 0 ? 'East' : 'West'})`;
+    wind.speed = rand(1, 3.5);
+    wind.x = rand(-2, 2);
+    windIndicator.textContent = `💨 WIND: ${wind.speed.toFixed(1)} m/s`;
 
     const count = 4 + wave * 2;
     for(let idx=0; idx<count; idx++){
-        const pz = rand(800, 3500);
-        const px = rand(-600, 600);
+        const pz = rand(800, 3000);
+        const px = rand(-500, 500);
         dummies.push({
             id: 'dummy_'+idx,
             x: px,
             z: pz,
-            maxHp: 350 + wave * 60,
-            hp: 350 + wave * 60,
+            maxHp: 300 + wave * 50,
+            hp: 300 + wave * 50,
             name: `Target (${Math.round(pz)}m)`,
             flash: 0,
-            speed: rand(15, 35) * (wave * 0.25),
-            dir: Math.random() > 0.5 ? 1 : -1
+            speed: rand(20, 40) * (wave * 0.2),
+            dir: Math.random() > 0.5 ? 1 : -1,
+            origX: px
         });
     }
 }
 
 function resetDummy(d){
     d.hp = d.maxHp;
-    d.z = rand(900, 3600);
-    d.x = rand(-600, 600);
+    d.z = rand(900, 3200);
+    d.origX = rand(-500, 500);
+    d.x = d.origX;
     const f = document.createElement('div');
     f.className = 'kill';
-    f.innerHTML = `<b>Sniper Sector</b> New hostile target deployed at ${Math.round(d.z)}m`;
+    f.innerHTML = `<b>Tactical Range</b> Target respawned at ${Math.round(d.z)}m`;
     killfeed.appendChild(f);
     setTimeout(() => f.remove(), 3000);
 }
 
 function spawnBloodSplatter(x, y, headshot){
-    const count = headshot ? 70 : 45;
+    const count = headshot ? 60 : 40;
     for(let i=0; i<count; i++){
         const a = Math.random()*Math.PI*2;
-        const s = 2 + Math.random()*9;
+        const s = 2 + Math.random()*8;
         particles.push({
             x, y,
             vx: Math.cos(a)*s,
-            vy: Math.sin(a)*s - 1.5,
+            vy: Math.sin(a)*s - 1.4,
             life: 1,
-            maxLife: 0.7+Math.random()*0.5,
-            size: 3+Math.random()*5,
+            maxLife: 0.6+Math.random()*0.4,
+            size: 2.5+Math.random()*4.5,
             color: headshot ? '#ffd700' : '#e8562a',
-            gravity: 0.3
+            gravity: 0.28
         });
     }
 }
@@ -391,15 +401,15 @@ function addTracer(x, y, tx, ty){
     tracers.push({x, y, tx, ty, life:1, maxLife:0.12});
 }
 
-// SMOOTH MOUSE AIM HANDLER
+// MOUSE AIM & MOVEMENT
 window.addEventListener('mousemove', e => {
     if (state !== 'PLAYING') return;
     const rect = canvas.getBoundingClientRect();
     const scaleX = CANVAS_W / rect.width;
     const scaleY = CANVAS_H / rect.height;
     
-    aim.x = (e.clientX - rect.left) * scaleX;
-    aim.y = (e.clientY - rect.top) * scaleY;
+    player.aimX = (e.clientX - rect.left) * scaleX;
+    player.aimY = (e.clientY - rect.top) * scaleY;
 });
 
 window.addEventListener('mousedown', e => {
@@ -418,10 +428,10 @@ window.addEventListener('keydown', e => {
     keys[e.key] = true;
     const k = e.key.toLowerCase();
     if (k === 'r') reloadWeapon();
-    if (k === '1') switchWeapon(0);
-    if (k === '2') switchWeapon(1);
-    if (k === '3') switchWeapon(2);
-    if (k === '4') switchWeapon(3);
+    if (e.key >= '1' && e.key <= '9') {
+        const idx = parseInt(e.key) - 1;
+        if (idx < WEAPONS.length) switchWeapon(idx);
+    }
     if (e.key === 'Shift') toggleScope();
 });
 
@@ -439,26 +449,26 @@ function switchWeapon(idx){
     ammoMax.textContent = w.ammoMax;
     weaponName.textContent = w.name;
 
-    for (let i = 0; i < 4; i++) {
-        const slot = document.getElementById('slot' + (i + 1));
+    for (let i = 0; i < WEAPONS.length; i++) {
+        const slot = document.getElementById('wslot_' + i);
         if (slot) {
             if (i === idx) slot.classList.add('active');
             else slot.classList.remove('active');
         }
     }
     reloadSound();
-    if (scopeActive) toggleScope();
+    if (scopeActive && w.zoom < 5) toggleScope(); // Auto-unscope for pistols/smgs if needed
 }
 
 function updateScopeReticle(){
     const w = WEAPONS[currentWeaponIdx];
     let svgContent = '';
-    if (w.scopeType === 'reddot') {
+    if (w.zoom <= 3) {
         svgContent = `
             <circle cx="200" cy="200" r="198" fill="none" stroke="#111" stroke-width="8"/>
-            <circle cx="200" cy="200" r="140" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2"/>
-            <circle cx="200" cy="200" r="6" fill="#ff2222"/>
-            <circle cx="200" cy="200" r="2" fill="#fff"/>
+            <circle cx="200" cy="200" r="130" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2"/>
+            <circle cx="200" cy="200" r="5" fill="#ff2222"/>
+            <circle cx="200" cy="200" r="1.5" fill="#fff"/>
         `;
     } else {
         svgContent = `
@@ -506,35 +516,35 @@ function fireWeapon(){
     currentAmmo--;
     ammoBig.textContent = `${currentAmmo}/${w.ammoMax}`;
     shotSound(w);
+    muzzleFlashTimer = 0.08;
 
-    gunRecoil.x = rand(-8, 8);
-    gunRecoil.y = rand(6, 15);
-    shake = 20;
+    gunRecoil.x = rand(-6, 6);
+    gunRecoil.y = rand(4, 12);
+    shake = w.type === 'Sniper' ? 18 : 8;
 
     const centerX = CANVAS_W / 2;
     const centerY = CANVAS_H / 2;
 
-    const windEffect = wind.x * 4;
-    const dropEffect = w.drop * 1200;
+    const windEffect = wind.x * 3;
+    const dropEffect = w.drop * 1000;
 
-    addTracer(aim.x, aim.y, aim.x + gunRecoil.x + windEffect, aim.y + gunRecoil.y + dropEffect);
+    addTracer(player.aimX, player.aimY, player.aimX + gunRecoil.x + windEffect, player.aimY + gunRecoil.y + dropEffect);
 
     let hitAny = false;
     for (const d of dummies) {
-        // Project target to screen
-        const screenX = CANVAS_W / 2 + d.x * (1500 / (d.z + 100));
-        const screenY = CANVAS_H / 2 + 60 * (1500 / (d.z + 100));
-        const radius = Math.max(12, 1800 / (d.z + 100));
+        const screenX = CANVAS_W / 2 + (d.x - player.x) * (1500 / (d.z + 100));
+        const screenY = CANVAS_H / 2 + 50 * (1500 / (d.z + 100));
+        const radius = Math.max(10, 1600 / (d.z + 100));
 
-        const hitX = aim.x + gunRecoil.x + windEffect;
-        const hitY = aim.y + gunRecoil.y + dropEffect;
+        const hitX = player.aimX + gunRecoil.x + windEffect;
+        const hitY = player.aimY + gunRecoil.y + dropEffect;
         const dToTarget = dist(hitX, hitY, screenX, screenY);
 
         if (dToTarget < radius * 1.4) {
             hitAny = true;
             combo++;
             const headshot = hitY < screenY - radius * 0.35;
-            const dmg = headshot ? Math.round(w.damage * 3) : w.damage;
+            const dmg = headshot ? Math.round(w.damage * 2.8) : w.damage;
             d.hp -= dmg;
             d.flash = 1;
 
@@ -542,27 +552,27 @@ function fireWeapon(){
             if (headshot) headshotSound();
             spawnBloodSplatter(screenX, screenY, headshot);
 
-            showFloat(`-${dmg}${headshot ? ' [HEADSHOT!]' : ''} [Combo x${combo}]`, screenX, screenY - 40, headshot ? '#ffd700' : '#e8562a', headshot ? 26 : 20);
+            showFloat(`-${dmg}${headshot ? ' [HEADSHOT!]' : ''} [x${combo}]`, screenX, screenY - 35, headshot ? '#ffd700' : '#e8562a', headshot ? 24 : 18);
 
             if (d.hp <= 0) {
-                score += 400 * combo;
+                score += 350 * combo;
                 if (score > highScore) {
                     highScore = score;
                     localStorage.setItem('sniper_high', highScore);
                 }
                 const f = document.createElement('div');
                 f.className = 'kill';
-                f.innerHTML = `<b>Sniper Sector</b> Hostile eliminated (+${400*combo} Score)`;
+                f.innerHTML = `<b>Tactical Range</b> Hostile eliminated (+${350*combo})`;
                 killfeed.appendChild(f);
                 setTimeout(() => f.remove(), 3000);
                 resetDummy(d);
 
-                if(score >= wave * 2000) {
+                if(score >= wave * 1800) {
                     wave++;
-                    zoneChip.textContent = `WAVE ${wave} · ELITE SECTOR`;
+                    zoneChip.textContent = `WAVE ${wave} · TACTICAL ARSENAL`;
                     const fw = document.createElement('div');
                     fw.className = 'kill';
-                    fw.innerHTML = `<b>TACTICAL ADVANCE!</b> Wave ${wave} hostility increased!`;
+                    fw.innerHTML = `<b>LEVEL UP!</b> Wave ${wave} hostility increased!`;
                     killfeed.appendChild(fw);
                     setTimeout(() => fw.remove(), 4000);
                 }
@@ -602,12 +612,12 @@ function startGame(){
     scopeActive = false;
     scopeEl.style.display = 'none';
 
-    aim.x = CANVAS_W / 2;
-    aim.y = CANVAS_H / 2;
+    player.x = 0; player.z = 0; player.stamina = 100;
+    player.aimX = CANVAS_W / 2; player.aimY = CANVAS_H / 2;
 
     initEnvironment();
-    switchWeapon(3);
-    zoneChip.textContent = `WAVE ${wave} · MIDDLE EAST ELITE SECTOR`;
+    switchWeapon(12); // M416
+    zoneChip.textContent = `WAVE ${wave} · TACTICAL ARSENAL`;
     killfeed.innerHTML = '';
     lastTime = performance.now();
 }
@@ -629,28 +639,29 @@ function update(dt){
     gunRecoil.x *= 0.85;
     gunRecoil.y *= 0.85;
     if (shake > 0.5) shake *= 0.9;
+    if (muzzleFlashTimer > 0) muzzleFlashTimer -= dt;
 
-    if (keys['shift'] && scopeActive) {
-        player.holdingBreath = true;
-        player.stamina = Math.max(0, player.stamina - dt * 30);
-        if (player.stamina <= 0) player.holdingBreath = false;
-    } else {
-        player.holdingBreath = false;
-        player.stamina = Math.min(100, player.stamina + dt * 25);
+    // Player Movement on Flat Desert Terrain (WASD / Arrows)
+    let moveSpeed = 250;
+    let forward = 0, right = 0;
+    player.isMoving = false;
+
+    if (keys['w'] || keys['arrowup']) { forward += 1; player.isMoving = true; }
+    if (keys['s'] || keys['arrowdown']) { forward -= 1; player.isMoving = true; }
+    if (keys['d'] || keys['arrowright']) { right += 1; player.isMoving = true; }
+    if (keys['a'] || keys['arrowleft']) { right -= 1; player.isMoving = true; }
+
+    if (forward !== 0 || right !== 0) {
+        const len = Math.hypot(forward, right);
+        forward /= len; right /= len;
+        player.x += right * moveSpeed * dt;
+        player.z += forward * moveSpeed * dt;
     }
-    staminaFill.style.width = player.stamina + '%';
 
-    if (scopeActive && !player.holdingBreath) {
-        player.breathSwayX = Math.sin(performance.now() * 0.003) * 2.5;
-        player.breathSwayY = Math.cos(performance.now() * 0.0025) * 2.5;
-    } else {
-        player.breathSwayX = 0;
-        player.breathSwayY = 0;
-    }
-
+    // Targets moving horizontally left & right at a steady pace in their place
     for(const d of dummies){
         d.x += d.speed * d.dir * dt;
-        if(d.x > 800 || d.x < -800) d.dir *= -1;
+        if(d.x > d.origX + 250 || d.x < d.origX - 250) d.dir *= -1;
         if(d.flash > 0) d.flash -= dt * 4;
     }
 
@@ -688,132 +699,104 @@ function draw(){
         ctx.translate(rand(-shake, shake), rand(-shake, shake));
     }
 
-    // AAA Sky Gradient
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_H * 0.55);
-    skyGrad.addColorStop(0, '#040d1a');
-    skyGrad.addColorStop(0.5, '#1b2f42');
-    skyGrad.addColorStop(1, '#6b4823');
+    // Sky
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_H * 0.5);
+    skyGrad.addColorStop(0, '#020b14');
+    skyGrad.addColorStop(0.6, '#1a2b3c');
+    skyGrad.addColorStop(1, '#5c3a1e');
     ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H * 0.55);
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H * 0.5);
 
     // Clouds
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fillStyle = 'rgba(255,255,255,0.07)';
     for(const c of clouds){
         ctx.beginPath();
-        ctx.ellipse(c.x, c.y, c.w * 0.5, 25, 0, 0, Math.PI*2);
+        ctx.ellipse(c.x, c.y, c.w * 0.5, 20, 0, 0, Math.PI*2);
         ctx.fill();
     }
 
-    // Majestic Mountains Background
-    ctx.fillStyle = '#16241a';
-    ctx.beginPath();
-    ctx.moveTo(0, CANVAS_H * 0.55);
-    ctx.lineTo(150, 260); ctx.lineTo(350, 340); ctx.lineTo(600, 220);
-    ctx.lineTo(850, 330); ctx.lineTo(1100, 250); ctx.lineTo(CANVAS_W, CANVAS_H * 0.55);
-    ctx.fill();
-
-    ctx.fillStyle = '#0f1a12';
-    ctx.beginPath();
-    ctx.moveTo(0, CANVAS_H * 0.55);
-    ctx.lineTo(200, 310); ctx.lineTo(450, 260); ctx.lineTo(750, 350);
-    ctx.lineTo(1000, 280); ctx.lineTo(CANVAS_W, CANVAS_H * 0.55);
-    ctx.fill();
-
-    // AAA Ground / Desert & Tactical Sector
-    const groundGrad = ctx.createLinearGradient(0, CANVAS_H * 0.55, 0, CANVAS_H);
-    groundGrad.addColorStop(0, '#362817');
-    groundGrad.addColorStop(0.2, '#21180d');
-    groundGrad.addColorStop(1, '#0c0804');
+    // Flat Desert Terrain & Horizon
+    const groundGrad = ctx.createLinearGradient(0, CANVAS_H * 0.5, 0, CANVAS_H);
+    groundGrad.addColorStop(0, '#2b2014');
+    groundGrad.addColorStop(0.3, '#17110a');
+    groundGrad.addColorStop(1, '#080503');
     ctx.fillStyle = groundGrad;
-    ctx.fillRect(0, CANVAS_H * 0.55, CANVAS_W, CANVAS_H * 0.45);
+    ctx.fillRect(0, CANVAS_H * 0.5, CANVAS_W, CANVAS_H * 0.5);
 
-    // Ground Grid Lines for Tactical Depth Perception
-    ctx.strokeStyle = 'rgba(242,169,0,0.12)';
-    ctx.lineWidth = 1.5;
-    for(let i = -CANVAS_W; i < CANVAS_W * 2; i += 80){
+    // Grid lines on flat ground for depth perception
+    ctx.strokeStyle = 'rgba(242,169,0,0.15)';
+    ctx.lineWidth = 1;
+    for(let i = -CANVAS_W; i < CANVAS_W * 2; i += 70){
         ctx.beginPath();
-        ctx.moveTo(CANVAS_W / 2, CANVAS_H * 0.55);
-        ctx.lineTo(i, CANVAS_H);
+        ctx.moveTo(CANVAS_W / 2 - player.x * 0.5, CANVAS_H * 0.5);
+        ctx.lineTo(i - player.x, CANVAS_H);
         ctx.stroke();
     }
 
     if (scopeActive) {
-        ctx.save();
         const w = WEAPONS[currentWeaponIdx];
+        ctx.save();
         ctx.translate(CANVAS_W/2, CANVAS_H/2);
         ctx.scale(w.zoom, w.zoom);
-        const offsetX = (aim.x - CANVAS_W/2) * 0.8 + player.breathSwayX;
-        const offsetY = (aim.y - CANVAS_H/2) * 0.8 + player.breathSwayY;
+        const offsetX = (player.aimX - CANVAS_W/2) * 0.7;
+        const offsetY = (player.aimY - CANVAS_H/2) * 0.7;
         ctx.translate(-CANVAS_W/2 - offsetX, -CANVAS_H/2 - offsetY);
     }
 
-    // Sort render objects by distance (Z)
     let renderObjects = [];
-    dummies.forEach(d => {
-        renderObjects.push({ type: 'dummy', data: d, z: d.z });
-    });
-    terrainTrees.forEach(t => {
-        renderObjects.push({ type: 'tree', data: t, z: t.z });
-    });
+    dummies.forEach(d => renderObjects.push({ type: 'dummy', data: d, z: d.z }));
+    terrainTrees.forEach(t => renderObjects.push({ type: 'tree', data: t, z: t.z }));
     renderObjects.sort((a, b) => b.z - a.z);
 
     for(const obj of renderObjects){
         const scale = 1500 / (obj.z + 100);
-        const sx = CANVAS_W / 2 + obj.data.x * scale;
-        const sy = CANVAS_H / 2 + 80 * scale;
+        const sx = CANVAS_W / 2 + (obj.data.x - player.x) * scale;
+        const sy = CANVAS_H / 2 + 60 * scale;
 
         if(obj.type === 'tree') {
-            ctx.fillStyle = '#142217';
+            ctx.fillStyle = '#122014';
             ctx.beginPath();
-            ctx.arc(sx, sy - obj.size * scale * 0.5, obj.size * scale * 0.45, 0, Math.PI*2);
+            ctx.arc(sx, sy - obj.size * scale * 0.5, obj.size * scale * 0.4, 0, Math.PI*2);
             ctx.fill();
         } else {
             const d = obj.data;
-            const bodyW = 34 * scale;
-            const bodyH = 80 * scale;
-            const headR = 13 * scale;
+            const bodyW = 32 * scale;
+            const bodyH = 75 * scale;
+            const headR = 12 * scale;
 
             ctx.save();
             ctx.translate(sx, sy);
 
-            // Shadow
-            ctx.fillStyle = 'rgba(0,0,0,0.6)';
-            ctx.beginPath(); ctx.ellipse(0, bodyH/2, bodyW*0.8, bodyH*0.15, 0, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = 'rgba(0,0,0,0.55)';
+            ctx.beginPath(); ctx.ellipse(0, bodyH/2, bodyW*0.75, bodyH*0.12, 0, 0, Math.PI*2); ctx.fill();
 
-            // Tactical Gear / Camouflage Uniform (Middle East Elite Dummies)
-            ctx.fillStyle = d.flash > 0 ? '#ff3333' : '#2d3b2d';
-            drawRoundRect(ctx, -bodyW/2, -bodyH/2, bodyW, bodyH * 0.75, 5);
+            // Tactical Target Body
+            ctx.fillStyle = d.flash > 0 ? '#ff3333' : '#273527';
+            drawRoundRect(ctx, -bodyW/2, -bodyH/2, bodyW, bodyH * 0.75, 4);
             ctx.fill();
-            ctx.strokeStyle = '#111'; ctx.lineWidth = Math.max(1, scale * 0.8); ctx.stroke();
+            ctx.strokeStyle = '#111'; ctx.lineWidth = Math.max(1, scale * 0.7); ctx.stroke();
 
-            // Tactical Vest
-            ctx.fillStyle = d.flash > 0 ? '#ff5555' : '#4a3b2c';
-            drawRoundRect(ctx, -bodyW * 0.4, -bodyH * 0.3, bodyW * 0.8, bodyH * 0.4, 3);
-            ctx.fill(); ctx.stroke();
-
-            // Head with Helmet & Visor
-            ctx.fillStyle = d.flash > 0 ? '#ff6666' : '#d2b48c';
+            // Head & Helmet
+            ctx.fillStyle = d.flash > 0 ? '#ff5555' : '#d2b48c';
             ctx.beginPath();
             ctx.arc(0, -bodyH/2 - headR * 0.8, headR, 0, Math.PI*2);
             ctx.fill(); ctx.stroke();
 
-            // Military Helmet
-            ctx.fillStyle = '#212b21';
+            ctx.fillStyle = '#1c261c';
             ctx.beginPath();
-            ctx.arc(0, -bodyH/2 - headR * 1.05, headR * 1.1, Math.PI, Math.PI*2);
+            ctx.arc(0, -bodyH/2 - headR * 0.95, headR * 1.05, Math.PI, Math.PI*2);
             ctx.fill();
 
             if (scale > 0.04) {
-                // Health Bar
                 ctx.fillStyle = 'rgba(0,0,0,0.8)';
-                ctx.fillRect(-bodyW * 1.2, -bodyH/2 - headR * 2.4, bodyW * 2.4, 7);
+                ctx.fillRect(-bodyW, -bodyH/2 - headR * 2.2, bodyW * 2, 6);
                 ctx.fillStyle = '#00b894';
-                ctx.fillRect(-bodyW * 1.2, -bodyH/2 - headR * 2.4, bodyW * 2.4 * Math.max(0, d.hp / d.maxHp), 7);
+                ctx.fillRect(-bodyW, -bodyH/2 - headR * 2.2, bodyW * 2 * Math.max(0, d.hp / d.maxHp), 6);
 
                 ctx.fillStyle = '#fff';
-                ctx.font = `bold ${Math.max(10, Math.floor(11 * scale * 0.5))}px Segoe UI`;
+                ctx.font = `bold ${Math.max(9, Math.floor(10 * scale * 0.45))}px Segoe UI`;
                 ctx.textAlign = 'center';
-                ctx.fillText(d.name, 0, -bodyH/2 - headR * 2.7);
+                ctx.fillText(d.name, 0, -bodyH/2 - headR * 2.5);
             }
 
             ctx.restore();
@@ -823,8 +806,8 @@ function draw(){
     for(const t of tracers){
         ctx.save();
         ctx.globalAlpha = t.life * 0.95;
-        ctx.strokeStyle = '#ffbb33';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#ffcc33';
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(t.x, t.y);
         ctx.lineTo(t.x + (t.tx - t.x)*(1-t.life), t.y + (t.ty - t.y)*(1-t.life));
@@ -846,67 +829,72 @@ function draw(){
         ctx.fillStyle = f.color;
         ctx.font = `bold ${f.size}px Segoe UI`;
         ctx.textAlign = 'center';
-        ctx.shadowColor = '#000'; ctx.shadowBlur = 8;
+        ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
         ctx.fillText(f.text, f.x, f.y);
         ctx.restore();
     }
 
     if (!scopeActive) {
-        // AAA Weapon Viewmodel (Bottom Right)
+        // Weapon Viewmodel: When running, tilt vertically to the right; when standing, hold steady at bottom.
         ctx.save();
         const wIdx = currentWeaponIdx;
-        const isSniper = wIdx >= 2;
-        const wx = CANVAS_W - 320 + gunRecoil.x * 2;
-        const wy = CANVAS_H - 170 + gunRecoil.y * 2.5;
+        const w = WEAPONS[wIdx];
+        const isSniper = w.type === 'Sniper';
+        
+        let wx = CANVAS_W - 300 + gunRecoil.x * 2;
+        let wy = CANVAS_H - 160 + gunRecoil.y * 2.5;
 
-        ctx.shadowColor = 'rgba(0,0,0,0.9)';
-        ctx.shadowBlur = 20;
-
-        // Stock
-        ctx.fillStyle = isSniper ? '#3a2414' : '#181818';
-        drawRoundRect(ctx, wx - 190, wy + 40, 95, 38, 6);
-        ctx.fill();
-        ctx.strokeStyle = '#0d0d0d'; ctx.lineWidth = 3; ctx.stroke();
-
-        // Receiver
-        ctx.fillStyle = '#222222';
-        drawRoundRect(ctx, wx - 105, wy + 25, 160, 52, 8);
-        ctx.fill(); ctx.stroke();
-
-        // Magazine
-        ctx.fillStyle = '#111';
-        drawRoundRect(ctx, wx - 55, wy + 72, 34, isSniper ? 48 : 68, 4);
-        ctx.fill(); ctx.stroke();
-
-        // Handguard & Barrel
-        ctx.fillStyle = '#1a1a1a';
-        ctx.fillRect(wx + 55, wy + 36, isSniper ? 200 : 140, 28);
-        ctx.strokeRect(wx + 55, wy + 36, isSniper ? 200 : 140, 28);
-
-        if (isSniper) {
-            // High Power Scope on top
-            ctx.fillStyle = '#111';
-            drawRoundRect(ctx, wx - 35, wy - 8, 90, 28, 4);
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#0a2a0a';
-            ctx.beginPath(); ctx.arc(wx - 30, wy + 6, 11, 0, Math.PI*2); ctx.fill();
-            ctx.beginPath(); ctx.arc(wx + 50, wy + 6, 11, 0, Math.PI*2); ctx.fill();
-        } else {
-            ctx.fillStyle = '#111';
-            ctx.fillRect(wx - 10, wy + 6, 32, 18);
-            ctx.fillStyle = '#ff2222';
-            ctx.beginPath(); ctx.arc(wx + 6, wy + 15, 4.5, 0, Math.PI*2); ctx.fill();
+        if (player.isMoving) {
+            // Running animation: weapon tilted vertically to the right side
+            ctx.translate(CANVAS_W - 200, CANVAS_H - 120);
+            ctx.rotate(Math.PI / 4 + Math.sin(performance.now() * 0.015) * 0.08);
+            ctx.translate(- (CANVAS_W - 200), - (CANVAS_H - 120));
         }
 
-        // Muzzle suppressor tip
-        ctx.fillStyle = '#080808';
-        ctx.fillRect(wx + (isSniper ? 255 : 195), wy + 33, 40, 34);
+        ctx.shadowColor = 'rgba(0,0,0,0.85)';
+        ctx.shadowBlur = 15;
 
-        // Weapon label
+        // Gun body rendering
+        ctx.fillStyle = isSniper ? '#3a2414' : '#181818';
+        drawRoundRect(ctx, wx - 170, wy + 35, 85, 34, 5);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#222';
+        drawRoundRect(ctx, wx - 90, wy + 22, 140, 45, 7);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#111';
+        drawRoundRect(ctx, wx - 45, wy + 65, 30, isSniper ? 40 : 58, 3);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#1c1c1c';
+        ctx.fillRect(wx + 50, wy + 32, isSniper ? 170 : 120, 26);
+
+        if (isSniper) {
+            ctx.fillStyle = '#111';
+            drawRoundRect(ctx, wx - 30, wy - 8, 75, 24, 4);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0f380f';
+            ctx.beginPath(); ctx.arc(wx - 25, wy + 4, 9, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(wx + 40, wy + 4, 9, 0, Math.PI*2); ctx.fill();
+        }
+
+        // Muzzle Flash Effect when firing
+        if (muzzleFlashTimer > 0) {
+            ctx.fillStyle = '#ffaa00';
+            ctx.beginPath();
+            ctx.arc(wx + (isSniper ? 225 : 175), wy + 45, rand(15, 28), 0, Math.PI*2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(wx + (isSniper ? 225 : 175), wy + 45, rand(6, 12), 0, Math.PI*2);
+            ctx.fill();
+        }
+
         ctx.fillStyle = '#f2a900';
-        ctx.font = 'bold 15px Segoe UI';
+        ctx.font = 'bold 13px Segoe UI';
         ctx.textAlign = 'center';
-        ctx.fillText(WEAPONS[wIdx].name, wx - 25, wy + 57);
+        ctx.fillText(w.name, wx - 20, wy + 50);
 
         ctx.restore();
     }
@@ -914,6 +902,25 @@ function draw(){
     if (scopeActive) {
         ctx.restore();
     }
+
+    // Render Minimap / Tactical Radar
+    miniCtx.clearRect(0, 0, 150, 150);
+    miniCtx.fillStyle = 'rgba(0,20,10,0.85)';
+    miniCtx.fillRect(0, 0, 150, 150);
+    
+    // Player dot (center)
+    miniCtx.fillStyle = '#f2a900';
+    miniCtx.beginPath(); miniCtx.arc(75, 75, 4, 0, Math.PI*2); miniCtx.fill();
+
+    // Target dots on minimap
+    miniCtx.fillStyle = '#ff3333';
+    dummies.forEach(d => {
+        const mx = 75 + (d.x - player.x) * 0.04;
+        const my = 75 + (d.z - player.z) * 0.04;
+        if(Math.hypot(mx-75, my-75) < 70) {
+            miniCtx.beginPath(); miniCtx.arc(mx, my, 3, 0, Math.PI*2); miniCtx.fill();
+        }
+    });
 
     compass.textContent = `N 0° | SCORE: ${score} | WAVE: ${wave}`;
     ctx.restore();
